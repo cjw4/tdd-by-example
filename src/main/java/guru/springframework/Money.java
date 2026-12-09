@@ -9,10 +9,6 @@ public class Money implements Expression {
         this.currency = currency;
     }
 
-    public Money times(int multiplier) {
-        return new Money(this.amount * multiplier, this.currency);
-    }
-
     public String currency() {
         return currency;
     }
@@ -39,11 +35,18 @@ public class Money implements Expression {
     }
 
     @Override
-    public Money reduce(String toCurrency) {
-        return this;
+    public Money reduce(Bank bank, String toCurrency) {
+        int rate = bank.rate(this.currency, toCurrency);
+        return new Money(amount / rate, toCurrency);
     }
 
-    public Expression plus(Money addend) {
+    @Override
+    public Expression times(int multiplier) {
+        return new Money(this.amount * multiplier, this.currency);
+    }
+
+    @Override
+    public Expression plus(Expression addend) {
         return new Sum(this, addend);
     }
 }
